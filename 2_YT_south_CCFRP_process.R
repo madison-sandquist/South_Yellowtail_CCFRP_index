@@ -20,8 +20,7 @@ speciesName <- "yellowtail"
 #CCFRP has their own species codes
 ccfrpSpeciesCode <- "YTL"
 
-dir <- here("data-raw")
-setwd(dir)
+dir <- "C:/Users/madison.sandquist/Documents/GitHub/South_Yellowtail_CCFRP_index/data-raw"
 plot.dir <- here("data_explore_figs","survey_figs")
 load(file.path(dir,"ccfrp.RData")) ##don't know what this does
 
@@ -42,33 +41,79 @@ data_filters$Samples[filter.num] <- dim(dat)[1]
 data_filters$Positive_Samples[filter.num] <- dim(subset(dat, Target > 0))[1]
 filter.num <- filter.num + 1
 
+  
 #-------------------------------------------------------------------------------
 
 ####data for Arc maps
 grid_cells <- dat %>%
   group_by(gridCellID) %>%
   summarise(sum_copper = sum(Target))
+
 grid_cells <- left_join(grid_cells, cellLocation, by = "gridCellID")
 write.csv(grid_cells, file.path(dir, "ccfrp_gridcells_forarc.csv"))
 
 #-------------------------------------------------------------------------------
 
 # Remove cells marked for exclusion - Looked at each of these and removal makes sense
-dat <- dat %>%
-  filter(is.na(excludeDrift))
-#Remove drifts noted to exclude due to gear
+#dat <- dat %>%
+ # filter(is.na(excludeDrift))
 
+## add filter to remove years before 2017
+dat <- dat %>%
+  filter(year > 2016)
+
+#-------------------------------------------------------------------------------
+# Add to filter data frame
+# Creates data frame that notes what has been removed. 
+data_filters$Filter[filter.num] <- c("Sampling Years")
+data_filters$Description[filter.num] <- c("Northern sampling started in 2017")
+data_filters$Samples[filter.num] <- dim(dat)[1]
+data_filters$Positive_Samples[filter.num] <- dim(subset(dat, Target > 0))[1]
+filter.num <- filter.num + 1
+
+#---------------------------------
+
+#Remove drifts noted to exclude due to gear
 dat <- dat %>% 
   filter(!Exclude.Gear.Specific.CPUE == 1)
 
+#-------------------------------------------------------------------------------
+# Add to filter data frame
+# Creates data frame that notes what has been removed. 
+data_filters$Filter[filter.num] <- c("Drift errors")
+data_filters$Description[filter.num] <- c("Remove drifts marked for exclusion")
+data_filters$Samples[filter.num] <- dim(dat)[1]
+data_filters$Positive_Samples[filter.num] <- dim(subset(dat, Target > 0))[1]
+filter.num <- filter.num + 1
+
+#---------------------------------
+
+## add filter to remove FN 
+dat <- dat %>%
+  filter(!area == "FN")
+
+#-------------------------------------------------------------------------------
+# Add to filter data frame
+# Creates data frame that notes what has been removed. 
+data_filters$Filter[filter.num] <- c("Removing Farralones")
+data_filters$Description[filter.num] <- c("Only sampled 4 years out of 10")
+data_filters$Samples[filter.num] <- dim(dat)[1]
+data_filters$Positive_Samples[filter.num] <- dim(subset(dat, Target > 0))[1]
+filter.num <- filter.num + 1
+
+#---------------------------------
+
+
 #remove the grid dells with MM and RR
+#look in manual
 dat <- dat %>%
   filter(!grepl("MM", gridCellID), 
          !grepl("RR", gridCellID))
 
 
 #-------------------------------------------------------------------------------
-# Add to filter dataframe
+# Add to filter data frame
+# Creates data frame that notes what has been removed. 
 data_filters$Filter[filter.num] <- c("Drift errors")
 data_filters$Description[filter.num] <- c("Remove drifts marked for exclusion")
 data_filters$Samples[filter.num] <- dim(dat)[1]
@@ -78,13 +123,13 @@ filter.num <- filter.num + 1
 #-------------------------------------------------------------------------------
 
 
-# look at each location to see if quillback observed
+# look at each location to see if yt observed
 drifts_by_area <- dat %>%
   group_by(area, year) %>%
   tally() %>%
   rename(total_drifts = n)
 
-# tally how many quillback in an area
+# tally how many yt in an area
 target_by_area <- dat %>%
   filter(Target>0) %>%
   group_by(area) %>%
@@ -123,10 +168,10 @@ target_by_area <- dat %>%
 
 # #grid cells where the target was never observed
 # #see how many
-# target_by_gridcell <- dat %>%
-#    group_by(gridCellID,name) %>%
-#    summarise(target = sum(Target),
-#    count = n())
+ target_by_gridcell <- dat %>%
+    group_by(gridCellID,name) %>%
+    summarise(target = sum(Target),
+    count = n())
 
 # gridcell.to.keep <- target_by_gridcell %>%
 # filter(target>0)
@@ -194,7 +239,7 @@ avg.cpue.area <- dat %>%
 ggplot(avg.cpue.area, aes(year, avg.cpue, colour = as.factor(area))) +
   geom_line(linewidth = 1.3) +
   geom_point(size = 2) +
-  facet_wrap(~site) +
+  facet_wrap(~site, ncol = 1) +
   theme_bw() +
   labs(colour = "Area", x = "Year", y = "Average CPUE") +
   scale_color_viridis_d()
@@ -205,8 +250,11 @@ ggsave(paste0(dir, "/Average CPUE by year and site.png"),
 with(dat, table(year, site))
 with(dat, table(year, area))
 with(dat %>% filter(cpue >0), table(year, area))
-#percent_pos <-round(with(subset(dat, Target > 0), table(year, siteName)) / with(dat, table(year, siteName)), 2)
-#write.csv(percent_pos, file.path(dir, "percent_pos.csv"))
+
+## make this into a graph 
+## do w/ area as well 
+percent_pos <-round(with(subset(dat, Target > 0), table(year, area)) / with(dat, table(year, area)), 2)
+write.csv(percent_pos, file.path(dir, "percent_pos_2.csv"))
 
 
 #-------------------------------------------------------------------------------
@@ -240,3 +288,4 @@ write.csv(lengths, file = file.path(dir,"CCFRP_lengths.csv"), row.names = FALSE)
 
 
 save(dat, data_filters,file = file.path(dir,"Filtered_data_CCFRP.RData"))
+

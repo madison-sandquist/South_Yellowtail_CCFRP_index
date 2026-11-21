@@ -1,6 +1,6 @@
 #########################################################################
 ### CCFRP data import and clean up
-### CA quillback rockfish assessment 2027
+### CA Yellowtail rockfish assessment 2027
 ### Madison Sandquist
 ### 11/9/2026
 ### Adapted from Quillback 2025 Assessment files by Melissa Monk
@@ -21,35 +21,33 @@ speciesName <- "yellowtail"
 #CCFRP has their own species codes
 ccfrpSpeciesCode <- "YTL"
 
-dir <- here("data-raw")
+setwd("~/GitHub/South_Yellowtail_CCFRP_index")
+dir <- "C:/Users/madison.sandquist/Documents/GitHub/South_Yellowtail_CCFRP_index/data-raw"
 plot.dir <- here("data_explore_figs","survey_figs")
+
 dir.create(plot.dir, recursive = TRUE, showWarnings = FALSE)
 #-------------------------------------------------------------------------------
 
 #Read in data and basic cleanup
 #Data are the CSV tables downloaded from DataONE (instead of the Access database)
-#na.strings: blank cells become NA (the Access query did this automatically)
-#fileEncoding: the comments contain Windows characters (curly quotes, ...)
-read_ccfrp <- function(file) {
-  read.csv(file.path(dir, file), check.names = FALSE,
-           na.strings = c("", "NA"), fileEncoding = "CP1252")
-}
 
 #trips
-trips <- read_ccfrp("1-Trip Information.csv")
+trips <- read.csv("1-Trip Information.csv")
 #drifts
-drifts <- read_ccfrp("3-Drift Information.csv")
+drifts <- read.csv("3-Drift Information.csv")
 #catches
-catches <- read_ccfrp("4-Caught Fishes.csv")
+catches <- read.csv("4-Caught Fishes.csv")
 #species
-specieslu <- read_ccfrp("Fish Species.csv")
+specieslu <- read.csv("Fish Species.csv")
 #cell locations
-cellLocation <- read_ccfrp("Grid Cell Locations.csv")
+cellLocation <- read.csv("Grid Cell Locations.csv")
+
 #monitoring areas - the DataONE download has no "Monitoring Areas" table,
 #so build it from the location table (one row per area)
-areas <- read_ccfrp("CCFRP_location_table.csv") %>%
+areas <- read.csv("CCFRP_location_table.csv") %>%
   distinct(Area.code = Area_Code, Name = Area,
            Monitoring.Group = Monitoring_Group)
+
 #returned tags - not included in the DataONE download, so not read in
 
 #columns have spaces - remove all spaces here
@@ -134,6 +132,7 @@ drifts_trip_area <- left_join(drifts, trips_areas, by = "tripID")
 # Collapse catches to drift level
 #each line in the catch table is a single fish
 Target_catches <- subset(catches, speciesCode == ccfrpSpeciesCode)
+
 Target_catches <- Target_catches %>%
   group_by(driftID) %>%
   tally()
@@ -174,12 +173,14 @@ summary(lengths$Total.Length..mm.)
 
 #-------------------------------------------------------------------------------
 #how many drifts with target species by MPA
-total_effort <- dat %>% group_by(name) %>%
+total_effort <- dat %>% 
+  group_by(name) %>%
   summarise(total_effort = sum(effort, na.rm=TRUE))
 
 #total of the target species 
 total_target <- dat %>% group_by(name) %>%
   summarise(total_target = sum(Target))
+
 totals <- inner_join(total_effort, total_target) %>%
   mutate(total_cpue = total_target/total_effort)
 
@@ -206,13 +207,13 @@ ggsave(file = file.path(plot.dir, "ccfrp_cpue_name.png"), width = 7, height = 7)
 #dat <- dat %>% filter(startLat > 35) %>% droplevels()
 
 
-#areas to remove - only sampled 1-2 years or saw 1-2 quillback
 #removed from the data in the process file where it's documented
 #remove here for plotting purposes
 #left over from qb assessment, but removing all southern MPAs
 
 name.remove = c( "Anacapa Island", "Laguna Beach","Point Conception", "Reading Rock",
                  "South La Jolla", "Swamis", "Trinidad", "Carrington Point")
+
 dat <- dat %>% filter(!name %in% name.remove)
 
 
@@ -334,3 +335,4 @@ ggplot(dat, aes(x = depth, y = cpue)) + geom_point()
 #save the data or save it and just open the process_ccfrp R script
 save(dat, areas, catches, lengths, cellLocation, drifts, specieslu,
      file = file.path(dir,"ccfrp.RData"))
+

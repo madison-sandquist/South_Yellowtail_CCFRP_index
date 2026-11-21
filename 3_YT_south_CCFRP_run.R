@@ -35,13 +35,14 @@ speciesName <- "yellowtail"
 ccfrpSpeciesCode <- "YTL"
 
 #setwd(glue::glue(here(),"/data/survey_indices/ccfrp/"))
-dir <- here("data-raw")
+dir <- "C:/Users/madison.sandquist/Documents/GitHub/South_Yellowtail_CCFRP_index/data-raw"
 setwd(dir)
 plot.dir <- here("data_explore_figs","survey_figs")
 
 #load helper functions
 all <- list.files(here("code", "indices", "sdmTMB"))
 for (a in 1:length(all)) { source(file.path(here("code", "indices", "sdmTMB", all[a])))}
+
 #Assuming 20% of the habitat is in MPAs in both areas
 #Also assign the areas to a district to then use the habitat weights
 load("Filtered_data_CCFRP.RData")
@@ -176,17 +177,6 @@ anova(model.full)
 draw(model.full, parametric = TRUE)
 #main_effects <- ggpredict(model.full, terms = "year")
 
-#same model with year as continuous or as non-linear
-dat$year_num <- as.numeric(as.character(dat$year))
-model.full.NL <- gam(
-  Target ~ s(year_num, k = 3) + siteName + MPAorREF + offset(log(Effort)),
-  family = nb(),
-  data = dat,
-  method = "REML"
-)
-summary(model.full.NL)
-anova(model.full.NL)
-draw(model.full.NL)
 
 #see if the year:region interaction is significant
 model.full <- gam(
@@ -208,6 +198,7 @@ model.full <- gam(
   data = dat,
   method = "REML"
 )
+
 summary(model.full)
 anova(model.full)
 draw(model.full, parametric = TRUE)
