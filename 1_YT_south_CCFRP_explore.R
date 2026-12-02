@@ -32,19 +32,19 @@ dir.create(plot.dir, recursive = TRUE, showWarnings = FALSE)
 #Data are the CSV tables downloaded from DataONE (instead of the Access database)
 
 #trips
-trips <- read.csv("1-Trip Information.csv")
+trips <- read.csv("data-raw//1-Trip Information.csv")
 #drifts
-drifts <- read.csv("3-Drift Information.csv")
+drifts <- read.csv("data-raw//3-Drift Information.csv")
 #catches
-catches <- read.csv("4-Caught Fishes.csv")
+catches <- read.csv("data-raw//4-Caught Fishes.csv")
 #species
-specieslu <- read.csv("Fish Species.csv")
+specieslu <- read.csv("data-raw//Fish Species.csv")
 #cell locations
-cellLocation <- read.csv("Grid Cell Locations.csv")
+cellLocation <- read.csv("data-raw//Grid Cell Locations.csv")
 
 #monitoring areas - the DataONE download has no "Monitoring Areas" table,
 #so build it from the location table (one row per area)
-areas <- read.csv("CCFRP_location_table.csv") %>%
+areas <- read.csv("data-raw//CCFRP_location_table.csv") %>%
   distinct(Area.code = Area_Code, Name = Area,
            Monitoring.Group = Monitoring_Group)
 
@@ -244,9 +244,9 @@ ggsave(file = file.path(plot.dir, "ccfrp_lengths_by_mpa.png"), width = 7, height
 #-------------------------------------------------------------------------------
 #look at depth data
 summary(dat$startDepthft)
-#NAs for 646
+#NAs for 679
 summary(dat$endDepthft)
-#NAs for 842 sites
+#NAs for 1888 sites
 
 #see how much depth changes within a drift when available
 ggplot(dat, aes(x = startDepthft , y = endDepthft, color = name)) +
@@ -258,9 +258,15 @@ ggsave(file = file.path(plot.dir, "ccfrp_start_end_depth.png"), width = 7, heigh
 #where are the depth NA's
 aa <- subset(dat, is.na(startDepthft))
 summary(as.factor(aa$monitoringGroup))
+
+
+## most of the NAs are from HSU - 652
 bb <- subset(dat, is.na(endDepthft))
 summary(as.factor(bb$monitoringGroup))
 #mostly humboldt that doesn't have depth
+bb <- bb %>% 
+  filter(monitoringGroup == "HSU")
+
 #which cells missing any depth info
 cc <- dat %>% 
   group_by(gridCellID) %>%
@@ -334,5 +340,5 @@ ggplot(dat, aes(x = depth, y = cpue)) + geom_point()
 #-----------------------------------------------------------                        -------------------
 #save the data or save it and just open the process_ccfrp R script
 save(dat, areas, catches, lengths, cellLocation, drifts, specieslu,
-     file = file.path(dir,"ccfrp.RData"))
+     file = file.path("ccfrp.RData"))
 
