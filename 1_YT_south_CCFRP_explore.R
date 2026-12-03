@@ -21,9 +21,9 @@ speciesName <- "yellowtail"
 #CCFRP has their own species codes
 ccfrpSpeciesCode <- "YTL"
 
-setwd("~/GitHub/South_Yellowtail_CCFRP_index")
-dir <- "C:/Users/madison.sandquist/Documents/GitHub/South_Yellowtail_CCFRP_index/data-raw"
-plot.dir <- here("data_explore_figs","survey_figs")
+setwd("~/Documents/GitHub/South_Yellowtail_CCFRP_index")
+dir <- "~/Documents/GitHub/South_Yellowtail_CCFRP_index"
+plot.dir <- "~/Documents/GitHub/South_Yellowtail_CCFRP_index/tables_figs"
 
 dir.create(plot.dir, recursive = TRUE, showWarnings = FALSE)
 #-------------------------------------------------------------------------------

@@ -14,10 +14,11 @@ ccfrpSpeciesCode <- "YTL"
 
 setwd("~/Documents/GitHub/South_Yellowtail_CCFRP_index")
 dir <- "~/Documents/GitHub/South_Yellowtail_CCFRP_index"
-plot.dir <- "~/Documents/GitHub/South_Yellowtail_CCFRP_index"
+plot.dir <- "~/Documents/GitHub/South_Yellowtail_CCFRP_index/tables_figs"
 
 dir.create(plot.dir, recursive = TRUE, showWarnings = FALSE)
 
+load(file.path("ccfrp.RData")) 
 ## ordering locations so then are in N to S when graphing
 dat  <- dat %>%
   mutate(area = factor(area, levels = 
@@ -163,6 +164,8 @@ ggplot(data = gridcell.zero.depth, aes(x = name, y = startDepthft))+
     geom = "text"
   )+
   labs(title = "Depth of cells without YT")
+ggsave(file = file.path(plot.dir, "depths_without_YT.png"), width = 7, height = 7)
+
 
 # removing those cells, don't know if we want to keep this ... need to ask
 dat <- dat %>%
@@ -236,18 +239,17 @@ ggplot(avg.cpue.area, aes(year, avg.cpue, colour = as.factor(area))) +
   theme_bw() +
   labs(colour = "Area", x = "Year", y = "Average CPUE") +
   scale_color_viridis_d()
+ggsave(file = file.path(plot.dir, "Average CPUE by year and site.png"), width = 7, height = 7)
 
-ggsave(paste0("Average CPUE by year and site.png"),
-       width = 7, height = 7, units = "in")
 
 with(dat, table(year, site))
 with(dat, table(year, area))
 with(dat %>% filter(cpue >0), table(year, area))
 
-## make this into a graph 
-## do w/ area as well 
+## calculates percent of yellow tail seen in each areas across years
 percent_pos <-round(with(subset(dat, Target > 0), table(year, area)) / with(dat, table(year, area)), 2)
-write.csv(percent_pos, file.path( "percent_pos.csv"))
+
+write.csv(percent_pos, file.path( plot.dir, "percent_pos.csv"))
 
 ## percent positive as table
 pct <- dat %>%
@@ -262,8 +264,10 @@ ggplot(pct, aes(x = year, y = pct_pos, color = area)) +
   labs(x = "Year", y = "% positive", size = "Samples") +
   scale_color_viridis_d(option = "viridis") +   # or "plasma", "magma", "cividis"
   scale_y_continuous(labels = scales::percent) +
-  theme_minimal() +
-  labs(title = "percent positive table as graph")
+  theme_minimal() 
+
+
+ggsave(file = file.path(plot.dir, "percent_positive.png"), width = 7, height = 7)
 
 
 # percent positive as a table not separated by location
@@ -302,12 +306,12 @@ with(lengths, table(year, site))
 
 
 save(lengths, file = file.path(dir,"CCFRP_lengths.RData"))
-write.csv(lengths, file = file.path(dir,"CCFRP_lengths.csv"), row.names = FALSE)
-
-
+write.csv(lengths, file = file.path(plot.dir,"CCFRP_lengths.csv"), row.names = FALSE)
 
 save(dat, data_filters,file = file.path(dir,"Filtered_data_CCFRP.RData"))
 
+## Saving the data filtering table to show sample sizes
+write.csv(data_filters, file = file.path(plot.dir,"data_filtering.csv"), row.names = FALSE)
 #-------------------------------------------------------------------------------
 ## Exploring stewarts point and big increase in 2020
 dat_sp <- dat %>% 
@@ -333,5 +337,5 @@ ggplot(dat_sp_1, aes(day, cpue, color = as.factor(gridCellID))) +
   facet_wrap(~site, ncol = 1) +
   theme_bw() +
   labs(colour = "Area", x = "Day", y = "CPUE") +
-  labs(title = "CPUE by sampling day in 2020")
+  labs(title = "CPUE by sampling day in 2020 from Stewarts Point")
 
