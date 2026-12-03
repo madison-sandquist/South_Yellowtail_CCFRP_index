@@ -12,10 +12,17 @@ speciesName <- "yellowtail"
 #CCFRP has their own species codes
 ccfrpSpeciesCode <- "YTL"
 
-dir <- "C:/Users/madison.sandquist/Documents/GitHub/South_Yellowtail_CCFRP_index/data-raw"
-plot.dir <- here("data_explore_figs","survey_figs")
-load(file.path("ccfrp.RData")) 
+setwd("~/Documents/GitHub/South_Yellowtail_CCFRP_index")
+dir <- "~/Documents/GitHub/South_Yellowtail_CCFRP_index"
+plot.dir <- "~/Documents/GitHub/South_Yellowtail_CCFRP_index"
 
+dir.create(plot.dir, recursive = TRUE, showWarnings = FALSE)
+
+## ordering locations so then are in N to S when graphing
+dat  <- dat %>%
+  mutate(area = factor(area, levels = 
+                         c("CM", "TM", "SP", "BH", 
+                           "AN", "PL", "PB", "BL")))
 #-------------------------------------------------------------------------------
 # Data filter dataframe
 # sets up an empty table for logging each
@@ -154,9 +161,10 @@ ggplot(data = gridcell.zero.depth, aes(x = name, y = startDepthft))+
       data.frame(y = max(y) + 1.5, label = paste0("n = ", length(y)))
     },
     geom = "text"
-  )
+  )+
+  labs(title = "Depth of cells without YT")
 
-# removing those cells, don't know if we want to keep this
+# removing those cells, don't know if we want to keep this ... need to ask
 dat <- dat %>%
   filter(!gridCellID %in% gridcell.zero)
 
@@ -195,18 +203,21 @@ Num_drifts_fished <- dat %>%
 ggplot(Num_drifts_fished, aes(x = tot_time, colour = "#E69F00", fill = "#E69F00")) +
   geom_histogram(show.legend = FALSE) +
   xlab("Hours fished") + ylab("Count") +
-  scale_color_viridis_d()
+  scale_color_viridis_d()+
+  labs(title = "histogram of drift time")
 
 # ggsave(file = file.path(plot.dir, "ccfrp_time_fished.png"), width = 7, height = 7)
 
-# # Remove cells fished less than a total of 15 minutes on a day, removes 23 cells
+
+
+# #-------------------------------------------------------------------------------
+# # Remove cells fished less than a total of 15 minutes on a day, removes 26 cells
 dat <- dat %>%
   filter(tripCellID %in% Num_drifts_fished$tripCellID)
 
-# #-------------------------------------------------------------------------------
 # # Add to filter dataframe
 data_filters$Filter[filter.num] <- c("Time fished")
-data_filters$Description[filter.num] <- c("Remove drifts less than two minutes")
+data_filters$Description[filter.num] <- c("Removing cells fished less than 15 minutes on a day")
 data_filters$Samples[filter.num] <- dim(dat)[1]
 data_filters$Positive_Samples[filter.num] <- dim(subset(dat, Target > 0))[1]
 filter.num <- filter.num + 1
@@ -226,7 +237,7 @@ ggplot(avg.cpue.area, aes(year, avg.cpue, colour = as.factor(area))) +
   labs(colour = "Area", x = "Year", y = "Average CPUE") +
   scale_color_viridis_d()
 
-ggsave(paste0("/Average CPUE by year and site.png"),
+ggsave(paste0("Average CPUE by year and site.png"),
        width = 7, height = 7, units = "in")
 
 with(dat, table(year, site))
@@ -236,12 +247,9 @@ with(dat %>% filter(cpue >0), table(year, area))
 ## make this into a graph 
 ## do w/ area as well 
 percent_pos <-round(with(subset(dat, Target > 0), table(year, area)) / with(dat, table(year, area)), 2)
-write.csv(percent_pos, file.path( "percent_pos_2.csv"))
+write.csv(percent_pos, file.path( "percent_pos.csv"))
 
-dat  <- dat %>%
-  mutate(area = factor(area, levels = 
-                         c("CM", "TM", "SP", "BH", 
-                           "AN", "PL", "PB", "BL")))
+## percent positive as table
 pct <- dat %>%
   group_by(year, area) %>%
   summarise(pct_pos = mean(Target > 0, na.rm = TRUE),
@@ -254,13 +262,15 @@ ggplot(pct, aes(x = year, y = pct_pos, color = area)) +
   labs(x = "Year", y = "% positive", size = "Samples") +
   scale_color_viridis_d(option = "viridis") +   # or "plasma", "magma", "cividis"
   scale_y_continuous(labels = scales::percent) +
-  theme_minimal()
+  theme_minimal() +
+  labs(title = "percent positive table as graph")
 
+
+# percent positive as a table not separated by location
 pct1 <- dat %>%
   group_by(year) %>%
   summarise(pct_pos = mean(Target > 0, na.rm = TRUE),
             n = n(), .groups = "drop")
-
 ggplot(pct1, aes(x = year, y = pct_pos)) +
   geom_line() +
   geom_point(aes(size = n)) +
@@ -278,11 +288,11 @@ target_lengths <- lengths
 lengths <- lengths %>%
   filter(driftID %in% dat$driftID)
 
-lengths <- left_join(lengths, dat %>% dplyr::select(driftID,depth))
+lengths <- left_join(lengths, dat %>% dplyr::select(driftID,startDepthft))
 
 #write out length data
 lengths <- lengths %>%
-  dplyr::select(fishID, driftID, gridCellID, sex, speciesCode, monitoringGroup, name, length_cm, depth,
+  dplyr::select(fishID, driftID, gridCellID, sex, speciesCode, monitoringGroup, name, length_cm, startDepthft,
                 site.x, tripID, year, name) %>%
   rename(site = site.x) %>%
   filter(driftID %in% dat$driftID)
@@ -301,11 +311,10 @@ save(dat, data_filters,file = file.path(dir,"Filtered_data_CCFRP.RData"))
 #-------------------------------------------------------------------------------
 ## Exploring stewarts point and big increase in 2020
 dat_sp <- dat %>% 
-  filter(area == "SP") %>% 
+  filter(area == "SP") |> 
   filter(year == "2020")
 ## So the 18.0 CPUE, but only caught 9 of the target, effort was 0.5 
 ## anglers = 6 (normal), driftTime = 0.083 (5 minutes, this is what is driving it)
-
 
 ggplot(dat_sp, aes(year, cpue, colour = as.factor(gridCellID))) +
   geom_point(size = 2) +
@@ -313,3 +322,16 @@ ggplot(dat_sp, aes(year, cpue, colour = as.factor(gridCellID))) +
   theme_bw() +
   labs(colour = "Area", x = "Year", y = "CPUE") +
   scale_color_viridis_d()
+
+## also looked at the cells fished that same day (September 9th 2020)
+dat_sp_1 <- dat_sp |> 
+ # filter(day == 9, year == 2020 ) |> 
+  filter(year == 2020)
+
+ggplot(dat_sp_1, aes(day, cpue, color = as.factor(gridCellID))) +
+  geom_point(size = 2) +
+  facet_wrap(~site, ncol = 1) +
+  theme_bw() +
+  labs(colour = "Area", x = "Day", y = "CPUE") +
+  labs(title = "CPUE by sampling day in 2020")
+
