@@ -15,10 +15,12 @@ ccfrpSpeciesCode <- "YTL"
 setwd("~/Documents/GitHub/South_Yellowtail_CCFRP_index")
 dir <- "~/Documents/GitHub/South_Yellowtail_CCFRP_index"
 plot.dir <- "~/Documents/GitHub/South_Yellowtail_CCFRP_index/tables_figs"
+data.dir <- "~/Documents/GitHub/South_Yellowtail_CCFRP_index/data-raw"
 
 dir.create(plot.dir, recursive = TRUE, showWarnings = FALSE)
 
 load(file.path("ccfrp.RData")) 
+
 ## ordering locations so then are in N to S when graphing
 dat  <- dat %>%
   mutate(area = factor(area, levels = 
@@ -39,21 +41,36 @@ data_filters <- data.frame(matrix(vector(), 10, 4,
 # Add to filter dataframe
 # this creates the first line with nothing filtered out
 data_filters$Filter[filter.num] <- c("None")
-data_filters$Description[filter.num] <- c("All data")
+data_filters$Description[filter.num] <- c("All data north")
 data_filters$Samples[filter.num] <- dim(dat)[1]
 data_filters$Positive_Samples[filter.num] <- dim(subset(dat, Target > 0))[1]
 filter.num <- filter.num + 1
 
-  
+#-------------------------------------------------------------------------------
+
+# Remove locations south of point concpetion
+name.remove = c( "Anacapa Island", "Laguna Beach","Point Conception", "Reading Rock",
+                 "South La Jolla", "Swamis", "Trinidad", "Carrington Point")
+
+dat <- dat %>% filter(!name %in% name.remove)
+
+# Adding excluded drifts to code
+data_filters$Filter[filter.num] <- c("Sites South of Pt. Conpcetion")
+data_filters$Description[filter.num] <- c("Remove all sites south of Pt. Conception")
+data_filters$Samples[filter.num] <- dim(dat)[1]
+data_filters$Positive_Samples[filter.num] <- dim(subset(dat, Target > 0))[1]
+filter.num <- filter.num + 1
+
+
 #-------------------------------------------------------------------------------
 
 ####data for Arc maps, DONT have data for yet, hashed out for now
-#grid_cells <- dat %>%
- # group_by(gridCellID) %>%
-  #summarise(sum_copper = sum(Target))
+grid_cells <- dat %>%
+  group_by(gridCellID) %>%
+  summarise(sum_copper = sum(Target))
 
-#grid_cells <- left_join(grid_cells, cellLocation, by = "gridCellID")
-#write.csv(grid_cells, file.path(dir, "ccfrp_gridcells_forarc.csv"))
+grid_cells <- left_join(grid_cells, cellLocation, by = "gridCellID")
+write.csv(grid_cells, file.path(dir, "ccfrp_gridcells_forarc.csv"))
 
 #-------------------------------------------------------------------------------
 
@@ -155,7 +172,7 @@ gridcell.zero <- target_by_gridcell %>%
 gridcell.zero.depth <- dat %>% filter(gridCellID %in% gridcell.zero)
 
 ## Look at depth of cells without YT
-ggplot(data = gridcell.zero.depth, aes(x = name, y = startDepthft))+
+ggplot(data = gridcell.zero.depth, aes(x = name, y = depth))+
   geom_boxplot()+
   stat_summary(
     fun.data = function(y) {
@@ -168,15 +185,16 @@ ggsave(file = file.path(plot.dir, "depths_without_YT.png"), width = 7, height = 
 
 
 # removing those cells, don't know if we want to keep this ... need to ask
-dat <- dat %>%
-  filter(!gridCellID %in% gridcell.zero)
+# update - not removing these cells, hash out for now 
+#dat <- dat %>%
+#  filter(!gridCellID %in% gridcell.zero)
 
 # Add to filter dataframe
-data_filters$Filter[filter.num] <- c("Location")
-data_filters$Description[filter.num] <- c("Keep grid cells saw at least one quillback")
-data_filters$Samples[filter.num] <- dim(dat)[1]
-data_filters$Positive_Samples[filter.num] <- dim(subset(dat, Target > 0))[1]
-filter.num <- filter.num + 1
+#data_filters$Filter[filter.num] <- c("Location")
+#data_filters$Description[filter.num] <- c("Keep grid cells saw at least one quillback")
+#data_filters$Samples[filter.num] <- dim(dat)[1]
+#data_filters$Positive_Samples[filter.num] <- dim(subset(dat, Target > 0))[1]
+#filter.num <- filter.num + 1
 
 #-------------------------------------------------------------------------------
 # Fished time filter
@@ -267,7 +285,7 @@ ggplot(pct, aes(x = year, y = pct_pos, color = area)) +
   theme_minimal() 
 
 
-ggsave(file = file.path(plot.dir, "percent_positive.png"), width = 7, height = 7)
+ggsave(file = file.path(plot.dir, "percent_positive.png"), width = 9, height = 4)
 
 
 # percent positive as a table not separated by location
@@ -275,6 +293,7 @@ pct1 <- dat %>%
   group_by(year) %>%
   summarise(pct_pos = mean(Target > 0, na.rm = TRUE),
             n = n(), .groups = "drop")
+
 ggplot(pct1, aes(x = year, y = pct_pos)) +
   geom_line() +
   geom_point(aes(size = n)) +
@@ -292,11 +311,11 @@ target_lengths <- lengths
 lengths <- lengths %>%
   filter(driftID %in% dat$driftID)
 
-lengths <- left_join(lengths, dat %>% dplyr::select(driftID,startDepthft))
+lengths <- left_join(lengths, dat %>% dplyr::select(driftID,depth))
 
 #write out length data
 lengths <- lengths %>%
-  dplyr::select(fishID, driftID, gridCellID, sex, speciesCode, monitoringGroup, name, length_cm, startDepthft,
+  dplyr::select(fishID, driftID, gridCellID, sex, speciesCode, monitoringGroup, name, length_cm, depth,
                 site.x, tripID, year, name) %>%
   rename(site = site.x) %>%
   filter(driftID %in% dat$driftID)
@@ -306,17 +325,16 @@ with(lengths, table(year, site))
 
 
 save(lengths, file = file.path(dir,"CCFRP_lengths.RData"))
-write.csv(lengths, file = file.path(plot.dir,"CCFRP_lengths.csv"), row.names = FALSE)
+write.csv(lengths, file = file.path(data.dir,"CCFRP_lengths.csv"), row.names = FALSE)
 
 save(dat, data_filters,file = file.path(dir,"Filtered_data_CCFRP.RData"))
 
 ## Saving the data filtering table to show sample sizes
-write.csv(data_filters, file = file.path(plot.dir,"data_filtering.csv"), row.names = FALSE)
+write.csv(data_filters, file = file.path(data.dir,"data_filtering.csv"), row.names = FALSE)
 #-------------------------------------------------------------------------------
 ## Exploring stewarts point and big increase in 2020
 dat_sp <- dat %>% 
-  filter(area == "SP") |> 
-  filter(year == "2020")
+  filter(area == "SP") 
 ## So the 18.0 CPUE, but only caught 9 of the target, effort was 0.5 
 ## anglers = 6 (normal), driftTime = 0.083 (5 minutes, this is what is driving it)
 

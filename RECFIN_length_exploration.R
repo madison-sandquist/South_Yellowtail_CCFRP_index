@@ -10,7 +10,6 @@ library(RColorBrewer)
 library(dplyr)
 library(tidyr)
 library(ggplot2)
-#(RODBC)
 library(here)
 library(stringr)
 
@@ -20,6 +19,7 @@ speciesName <- "yellowtail"
 #CCFRP has their own species codes
 ccfrpSpeciesCode <- "YTL"
 
+setwd("~/Documents/GitHub/South_Yellowtail_CCFRP_index")
 dir <- "~/Documents/GitHub/South_Yellowtail_CCFRP_index"
 plot.dir <- "~/Documents/GitHub/South_Yellowtail_CCFRP_index/tables_figs"
 
@@ -38,14 +38,13 @@ df3 <- combine %>%
   mutate(
     port_upper = str_to_upper(str_trim(RECFIN_PORT_NAME)),
     DISTRICT = case_when(
-      str_detect(port_upper, "^REDWOOD")                    ~ "6 - Redwood",
       str_detect(port_upper, "^WINE")                       ~ "5 - Wine",
       str_detect(port_upper, "^SAN FRANCISCO|^BAY AREA")    ~ "4 - San Francisco",
       str_detect(port_upper, "^CENTRAL")                    ~ "3 - Central",
       str_detect(port_upper, "^CHANNEL")                    ~ "2 - Channel",
       str_detect(port_upper, "^SOUTH")                      ~ "1 - South",
      ),
-    DISTRICT = factor(DISTRICT, levels = c("6 - Redwood", "5 - Wine", "4 - San Francisco",
+    DISTRICT = factor(DISTRICT, levels = c("5 - Wine", "4 - San Francisco",
                                            "3 - Central", "2 - Channel", "1 - South"))
   ) %>%
   select(-port_upper)
@@ -89,12 +88,12 @@ lengths <- lengths %>%
 ## split CCFRP sites (name column) into districts
 list(unique(lengths$name))
 
-district_levels <- c("6 - Redwood", "5 - Wine", "4 - San Francisco",
+district_levels <- c("5 - Wine", "4 - San Francisco",
                      "3 - Central", "2 - Channel", "1 - South")
 
 ccfrp_sites <- tribble(
   ~name,                         ~DISTRICT,
-  "South Cape Mendocino",        "6 - Redwood",       # Humboldt County;
+  "South Cape Mendocino",        "5 - Wine",          # Mendocino County;
   "Ten Mile",                    "5 - Wine",          # Mendocino County
   "Stewarts Point",              "4 - San Francisco", # Sonoma County
   "Bodega Head",                 "4 - San Francisco", # Sonoma County
@@ -191,7 +190,7 @@ p_comb <- ggplot(all_len, aes(x = length_mm, fill = source, colour = source)) +
 p_comb
 
 
-ggsave(file = file.path(plot.dir, "Length_comps_RECFIN_CCFRP.png"), width = 10, height = 10)
+ggsave(file = file.path(plot.dir, "Length_comps_RECFIN_CCFRP.png"), width = 11, height = 8)
 
 
 ###################### Mean length dot plot ################
@@ -219,5 +218,5 @@ p_box <- ggplot(all_len,
 
 p_box
 
-ggsave(file = file.path(plot.dir, "Length_boxplots_REC_CCFRP.png"), width = 7, height = 7)
+ggsave(file = file.path(plot.dir, "Length_boxplots_REC_CCFRP.png"), width = 7, height = 4)
 

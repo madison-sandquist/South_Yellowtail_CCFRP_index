@@ -1,4 +1,4 @@
-"fishID","driftID","gridCellID","sex","speciesCode","monitoringGroup","name","length_cm","startDepthft","site","tripID","year"
+"fishID","driftID","gridCellID","sex","speciesCode","monitoringGroup","name","length_cm","depth","site","tripID","year"
 555,"PLR0801171603","PL16","","YTL","MLML","Point Lobos",18,78,"REF","PLT01_17",2017
 576,"PLR0801171603","PL16","","YTL","MLML","Point Lobos",23,78,"REF","PLT01_17",2017
 1131,"PLR0801170503","PL05","","YTL","MLML","Point Lobos",28,80,"REF","PLT01_17",2017

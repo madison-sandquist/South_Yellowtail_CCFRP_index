@@ -1,11 +1,11 @@
 "Filter","Description","Samples","Positive_Samples"
-"None","All data",10621,2246
+"None","All data north",13649,2303
+"Sites South of Pt. Conpcetion","Remove all sites south of Pt. Conception",10621,2246
 "Drift errors","Remove drifts marked for exclusion",10178,2158
 "Sampling Years","Northern sampling started in 2017",5869,1332
 "Excluded Gear","Remove drifts that are excluded for gear",5848,1327
 "Removing Farallon Site","Only sampled 4 years out of 10",5558,1291
 "Removing grid cells","Removing MM and RR grid cells",5530,1289
-"Location","Keep grid cells saw at least one quillback",4360,1289
-"Time fished","Removing cells fished less than 15 minutes on a day",4334,1280
+"Time fished","Removing cells fished less than 15 minutes on a day",5484,1280
 NA,NA,NA,NA
 NA,NA,NA,NA

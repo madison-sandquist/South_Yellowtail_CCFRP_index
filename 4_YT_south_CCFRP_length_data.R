@@ -13,21 +13,38 @@ library(dplyr)
 library(nwfscSurvey)
 library(ggplot2)
 
-dir <- file.path(here(), "data-raw")
-plot.dir <- file.path(here(), "data_explore_figs", "survey_figs")
+setwd("~/Documents/GitHub/South_Yellowtail_CCFRP_index")
+dir <- "~/Documents/GitHub/South_Yellowtail_CCFRP_index"
+plot.dir <- "~/Documents/GitHub/South_Yellowtail_CCFRP_index/tables_figs" 
+
+district_lookup <- tibble::tribble(
+  ~name,                         ~DISTRICT,
+  "South Cape Mendocino",        "5 - Wine",          # Mendocino County
+  "Ten Mile",                    "5 - Wine",          # Mendocino County
+  "Stewarts Point",              "4 - San Francisco", # Sonoma County
+  "Bodega Head",                 "4 - San Francisco", # Sonoma County
+  "Southeast Farallon Islands",  "4 - San Francisco", # San Francisco County
+  "Ano Nuevo",                   "4 - San Francisco", # San Mateo County
+  "Point Lobos",                 "3 - Central",       # Monterey County
+  "Piedras Blancas",             "3 - Central",       # San Luis Obispo County
+  "Point Buchon",                "3 - Central"        # San Luis Obispo County
+)
+
 # Load in data from various sources
-# CRFS 2017-2024 - all areas
-len <- read.csv(file.path(dir,  "CCFRP_lengths.csv"))
+# CCFRP 2017-2024 - all areas
+len <- read.csv(file.path(dir,  "data-raw/CCFRP_lengths.csv"))
+len <- len |> 
+  left_join(district_lookup, by = c("name"))
+
 # The lengths have already been filtered based on the retained records 
 len <- len %>% mutate(depth_bin = cut(depth, breaks = c(0, 40,80,120,160,200)))
 len$depth_bin <- as.factor(len$depth_bin)
 summary(as.factor(len$depth_bin))
-#look at depth
 
 
 #convert length to meters fro comparisons with ROV data that is in meters
 len <- len %>% mutate(depth_meters = depth/3.281) %>%
-  mutate(depth_bin_meters = cut(depth_meters, breaks = c(0,20,30,40,50,60,70,80,90,100)))
+  mutate(depth_bin_meters = cut(depth_meters, breaks = c(0,20,30, 40, 60)))
 len$depth_bin_meters <- as.factor(len$depth_bin_meters)
 summary(as.factor(len$depth_bin_meters))
 
@@ -35,12 +52,19 @@ summary(as.factor(len$depth_bin_meters))
 #boxpot in meters to compare with rov
 ggplot(
   len, aes(y = length_cm, x = depth_bin_meters, fill = depth_bin_meters)) +
-  geom_boxplot() +
-  ylim(0,60) +
+  geom_violin() +
+  geom_boxplot(width = 0.15, fill = "white", outlier.shape = NA) +
   xlab("Depth bin meters") +
+  stat_summary(
+    fun.data = function(y) {
+      data.frame(y = max(y) + 1.5, label = paste0("n = ", length(y)))
+    },
+    geom = "text"
+  )+
   ylab("Length cm") +
+  facet_wrap(~DISTRICT)+
   scale_fill_viridis_d(begin = 0, end = .8)
-ggsave(file = file.path(plot.dir, "ccfrp_lengths_by_depth_meters.png"), width = 7, height = 7)
+ggsave(file = file.path(plot.dir, "ccfrp_lengths_by_depth_meters_district.png"), width = 7, height = 7)
 
 ggplot(len) +
   geom_boxplot(aes(y = length_cm, colour = as.factor(year))) +
@@ -59,17 +83,21 @@ ggplot(len) +
   facet_wrap('name')
 ggsave(file = file.path(plot.dir, "ccfrp_lengths_by_depth_area.png"), width = 7, height = 7)
 
-ggplot(len) +
-  geom_boxplot(aes(y = length_cm, colour = depth_bin))
-ggsave(file = file.path(plot.dir, "ccfrp_lengths_by_depth.png"), width = 7, height = 7)
+ggplot(len, aes(x = depth_bin, y = length_cm)) +
+  geom_boxplot() +
+  stat_summary(
+    fun.data = function(y) {
+      data.frame(y = max(y) + 1.5, label = paste0("n = ", length(y)))
+    },
+    geom = "text"
+  )
 
+ggsave(file = file.path(plot.dir, "ccfrp_lengths_by_depth.png"), width = 7, height = 4)
 
-
-#remove the Farallons from initial length comps
-#len.nofn <- len %>%
-#filter(!grepl("FN", gridCellID))
-
-
+ggplot(len, aes(x = depth, y = length_cm, color = name)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm")+
+  facet_wrap(~name)
 #===============================================================================
 # Sample size calculation and input N
 #===============================================================================

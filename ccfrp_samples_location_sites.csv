@@ -1,0 +1,137 @@
+"Year","Location","Site","Drifts","Lengths"
+2017,"Ano Nuevo","MPA",20,63
+2017,"Ano Nuevo","REF",18,58
+2017,"Bodega Head","REF",1,2
+2017,"Piedras Blancas","MPA",5,13
+2017,"Piedras Blancas","REF",5,6
+2017,"Point Buchon","MPA",8,16
+2017,"Point Buchon","REF",6,11
+2017,"Point Lobos","MPA",12,24
+2017,"Point Lobos","REF",5,7
+2017,"South Cape Mendocino","MPA",4,4
+2017,"South Cape Mendocino","REF",1,2
+2017,"Stewarts Point","REF",6,22
+2017,"Ten Mile","MPA",6,13
+2017,"Ten Mile","REF",10,24
+2018,"Ano Nuevo","MPA",6,10
+2018,"Ano Nuevo","REF",3,5
+2018,"Bodega Head","MPA",4,27
+2018,"Bodega Head","REF",6,34
+2018,"Piedras Blancas","MPA",4,4
+2018,"Piedras Blancas","REF",6,9
+2018,"Point Buchon","MPA",5,11
+2018,"Point Buchon","REF",6,13
+2018,"Point Lobos","MPA",19,48
+2018,"Point Lobos","REF",11,18
+2018,"South Cape Mendocino","MPA",5,7
+2018,"South Cape Mendocino","REF",7,12
+2018,"Stewarts Point","MPA",40,128
+2018,"Stewarts Point","REF",31,91
+2018,"Ten Mile","MPA",6,14
+2018,"Ten Mile","REF",12,64
+2019,"Ano Nuevo","MPA",9,16
+2019,"Ano Nuevo","REF",4,12
+2019,"Bodega Head","MPA",1,1
+2019,"Bodega Head","REF",4,8
+2019,"Piedras Blancas","MPA",4,5
+2019,"Piedras Blancas","REF",5,9
+2019,"Point Buchon","MPA",3,7
+2019,"Point Buchon","REF",5,12
+2019,"Point Lobos","MPA",6,7
+2019,"Point Lobos","REF",5,9
+2019,"South Cape Mendocino","MPA",5,10
+2019,"South Cape Mendocino","REF",4,6
+2019,"Stewarts Point","MPA",30,89
+2019,"Stewarts Point","REF",20,61
+2019,"Ten Mile","MPA",6,13
+2019,"Ten Mile","REF",10,14
+2020,"Ano Nuevo","MPA",10,18
+2020,"Ano Nuevo","REF",14,20
+2020,"Bodega Head","REF",3,3
+2020,"Piedras Blancas","MPA",11,25
+2020,"Piedras Blancas","REF",3,4
+2020,"Point Buchon","MPA",6,20
+2020,"Point Buchon","REF",1,1
+2020,"Point Lobos","MPA",4,9
+2020,"Point Lobos","REF",7,8
+2020,"South Cape Mendocino","MPA",6,13
+2020,"South Cape Mendocino","REF",9,11
+2020,"Stewarts Point","MPA",37,149
+2020,"Stewarts Point","REF",15,49
+2020,"Ten Mile","MPA",13,39
+2020,"Ten Mile","REF",19,81
+2021,"Ano Nuevo","MPA",20,71
+2021,"Ano Nuevo","REF",8,24
+2021,"Bodega Head","MPA",1,1
+2021,"Bodega Head","REF",12,41
+2021,"Piedras Blancas","MPA",6,19
+2021,"Piedras Blancas","REF",5,9
+2021,"Point Buchon","MPA",14,27
+2021,"Point Buchon","REF",8,16
+2021,"Point Lobos","MPA",17,26
+2021,"Point Lobos","REF",10,36
+2021,"South Cape Mendocino","MPA",8,33
+2021,"South Cape Mendocino","REF",13,23
+2021,"Stewarts Point","MPA",35,186
+2021,"Stewarts Point","REF",18,62
+2021,"Ten Mile","MPA",10,22
+2021,"Ten Mile","REF",19,76
+2022,"Ano Nuevo","MPA",9,36
+2022,"Ano Nuevo","REF",6,9
+2022,"Bodega Head","MPA",1,1
+2022,"Bodega Head","REF",3,11
+2022,"Piedras Blancas","MPA",7,14
+2022,"Piedras Blancas","REF",4,5
+2022,"Point Buchon","MPA",4,4
+2022,"Point Buchon","REF",3,3
+2022,"Point Lobos","MPA",19,47
+2022,"Point Lobos","REF",11,37
+2022,"South Cape Mendocino","REF",4,4
+2022,"Stewarts Point","MPA",27,73
+2022,"Stewarts Point","REF",11,21
+2022,"Ten Mile","MPA",3,3
+2022,"Ten Mile","REF",10,23
+2023,"Ano Nuevo","MPA",11,16
+2023,"Ano Nuevo","REF",8,11
+2023,"Bodega Head","MPA",4,18
+2023,"Bodega Head","REF",7,31
+2023,"Piedras Blancas","MPA",5,6
+2023,"Piedras Blancas","REF",4,9
+2023,"Point Buchon","MPA",9,18
+2023,"Point Buchon","REF",2,2
+2023,"Point Lobos","MPA",11,53
+2023,"Point Lobos","REF",9,12
+2023,"South Cape Mendocino","MPA",7,7
+2023,"South Cape Mendocino","REF",10,12
+2023,"Stewarts Point","MPA",20,83
+2023,"Stewarts Point","REF",18,63
+2023,"Ten Mile","MPA",6,9
+2023,"Ten Mile","REF",16,41
+2024,"Ano Nuevo","MPA",7,9
+2024,"Ano Nuevo","REF",8,9
+2024,"Bodega Head","MPA",3,5
+2024,"Bodega Head","REF",5,7
+2024,"Point Buchon","MPA",2,2
+2024,"Point Lobos","MPA",12,17
+2024,"Point Lobos","REF",15,29
+2024,"South Cape Mendocino","MPA",1,1
+2024,"South Cape Mendocino","REF",2,6
+2024,"Stewarts Point","MPA",23,58
+2024,"Stewarts Point","REF",16,41
+2024,"Ten Mile","MPA",10,21
+2024,"Ten Mile","REF",10,32
+2025,"Ano Nuevo","MPA",5,7
+2025,"Ano Nuevo","REF",7,19
+2025,"Bodega Head","MPA",11,37
+2025,"Bodega Head","REF",8,42
+2025,"Piedras Blancas","MPA",9,12
+2025,"Piedras Blancas","REF",1,1
+2025,"Point Buchon","MPA",4,4
+2025,"Point Lobos","MPA",15,47
+2025,"Point Lobos","REF",9,20
+2025,"South Cape Mendocino","MPA",7,9
+2025,"South Cape Mendocino","REF",8,10
+2025,"Stewarts Point","MPA",13,62
+2025,"Stewarts Point","REF",19,49
+2025,"Ten Mile","MPA",6,12
+2025,"Ten Mile","REF",12,23

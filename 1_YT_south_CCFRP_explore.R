@@ -13,6 +13,7 @@ library(dplyr)
 library(tidyr)
 library(ggplot2)
 library(here)
+library(readr)
 
 
 #species and area identifiers - eventually put in function
@@ -201,12 +202,6 @@ ggsave(file = file.path(plot.dir, "ccfrp_cpue_name.png"), width = 7, height = 7)
 
 
 
-
-
-#keep only samples north of conception
-#dat <- dat %>% filter(startLat > 35) %>% droplevels()
-
-
 #removed from the data in the process file where it's documented
 #remove here for plotting purposes
 #left over from qb assessment, but removing all southern MPAs
@@ -214,7 +209,7 @@ ggsave(file = file.path(plot.dir, "ccfrp_cpue_name.png"), width = 7, height = 7)
 name.remove = c( "Anacapa Island", "Laguna Beach","Point Conception", "Reading Rock",
                  "South La Jolla", "Swamis", "Trinidad", "Carrington Point")
 
-dat <- dat %>% filter(!name %in% name.remove)
+#dat <- dat %>% filter(!name %in% name.remove)
 
 
 
@@ -280,62 +275,60 @@ View(cc)
 #bathymetry layer to interpret depths
 #These Excel files are not part of the DataONE download. If you don't have
 #them, this section is skipped and depth is just the recorded start depth.
-gis.files <- here("data-raw", "ccfrp", c("ccfrp_for_arc_Start_copy.xlsx",
-                                         "ccfrp_for_arc_End_copy.xlsx"))
+gis.files <- file.path(dir, "data-raw", c("ccfrp_for_arc_Start_copy.csv",
+                                          "ccfrp_for_arc_End_copy.csv"))
+file.exists(gis.files)   # should now be TRUE TRUE
+
 if (all(file.exists(gis.files))) {
-gis.start.depth1 <- readxl::read_excel(here("data-raw", "ccfrp","ccfrp_for_arc_Start_copy.xlsx"))
-gis.end.depth1 <- readxl::read_excel(here("data-raw", "ccfrp","ccfrp_for_arc_End_copy.xlsx")) 
-
-#convert the negative depth in meters to positive values in feet
-gis.start.depth <- gis.start.depth1 %>%
-  dplyr::select(Drift_ID, Depth_2m, Depth90m, Grid_Cell_ID) %>%
-  mutate_at(vars(Depth_2m), as.numeric) %>%
-  mutate(Depth_2mft = -Depth_2m * 3.281,
-         Depth90mft = -Depth90m * 3.281) %>%
-  rename(gis.start.2mtoft = Depth_2mft,
-         gis.start.90mtoft = Depth90mft) 
-
-#do the same for the end locations
-gis.end.depth <- gis.end.depth1 %>%
-  dplyr::select(Drift_ID, Depth2m, Depth90m, Grid_Cell_ID) %>%
-  mutate(Depth2mft = -Depth2m * 3.281,
-         Depth90mft = -Depth90m * 3.281) %>%
-  rename(gis.end.2mtoft = Depth2mft,
-         gis.end.90mtoft = Depth90mft)  
-
-#join the data to get an idea of what we have to gis depths
-gis.depth <- left_join(gis.start.depth, gis.end.depth) %>%
-  rename(driftID = Drift_ID) %>%
-  filter(Grid_Cell_ID %in% dat$gridCellID)
-#how different are the 2m and 90 depths
-ggplot(gis.depth, aes(gis.start.2mtoft,gis.start.90mtoft)) + geom_point()
-#look at 2m vs 90m - these both lok reasonable and won't change the binning we do for depth
-gis.depth.cell <- gis.depth %>%
-  group_by(Grid_Cell_ID) %>%
-  summarise(meanSGisDepth = mean(gis.start.2mtoft, na.rm = T), 
-            meanEGisDepth = mean(gis.end.2mtoft, na.rm = T))
-View(gis.depth.cell)
-
-#merge the mean SGisDepth to the main data
-StartGisDepth <- gis.depth.cell %>%
-  dplyr::select(Grid_Cell_ID, meanSGisDepth) %>%
-  rename(gridCellID = Grid_Cell_ID)
-
-#merge the new depths in
-dat <- left_join(dat, StartGisDepth)
-
-#assign depths
-#rules - take recorded depth when possible, if not take the average start depth for the cell
-dat <- dat %>%
-  mutate(depth = ifelse(is.na(startDepthft) & meanSGisDepth> 0, meanSGisDepth, startDepthft))# %>%
-#filter(!is.na(depth))
+  gis.start.depth1 <- readr::read_csv(gis.files[1])
+  gis.end.depth1   <- readr::read_csv(gis.files[2])
+  
+  # convert negative depth in meters to positive feet
+  gis.start.depth <- gis.start.depth1 %>%
+    dplyr::select(Drift_ID, Depth_2m, Depth90m, Grid_Cell_ID) %>%
+    mutate(across(c(Depth_2m, Depth90m), ~ suppressWarnings(as.numeric(.x))),
+           gis.start.2mtoft  = -Depth_2m * 3.281,
+           gis.start.90mtoft = -Depth90m * 3.281) %>%
+    dplyr::select(-Depth_2m, -Depth90m)
+  
+  gis.end.depth <- gis.end.depth1 %>%
+    dplyr::select(Drift_ID, Depth2m, Depth90m, Grid_Cell_ID) %>%
+    mutate(across(c(Depth2m, Depth90m), ~ suppressWarnings(as.numeric(.x))),
+           gis.end.2mtoft  = -Depth2m * 3.281,
+           gis.end.90mtoft = -Depth90m * 3.281) %>%
+    dplyr::select(-Depth2m, -Depth90m)
+  
+  # join on IDs only (previously also joined on Depth90m by accident)
+  gis.depth <- left_join(gis.start.depth, gis.end.depth,
+                         by = c("Drift_ID", "Grid_Cell_ID")) %>%
+    rename(driftID = Drift_ID) %>%
+    filter(Grid_Cell_ID %in% dat$gridCellID)
+  
+  ggplot(gis.depth, aes(gis.start.2mtoft, gis.start.90mtoft)) + geom_point()
+  
+  # cell-level mean GIS depth; NaN or <= 0 treated as missing
+  gis.depth.cell <- gis.depth %>%
+    group_by(Grid_Cell_ID) %>%
+    summarise(meanSGisDepth   = mean(gis.start.2mtoft,  na.rm = TRUE),
+              meanSGisDepth90 = mean(gis.start.90mtoft, na.rm = TRUE),
+              meanEGisDepth   = mean(gis.end.2mtoft,    na.rm = TRUE)) %>%
+    mutate(across(starts_with("mean"), ~ ifelse(is.nan(.x) | .x <= 0, NA, .x))) %>%
+    rename(gridCellID = Grid_Cell_ID)
+  
+  # recorded depth first, then GIS 2 m cell mean, then GIS 90 m cell mean
+  dat <- dat %>%
+    left_join(gis.depth.cell %>% dplyr::select(gridCellID, meanSGisDepth, meanSGisDepth90),
+              by = "gridCellID") %>%
+    mutate(depth = coalesce(startDepthft, meanSGisDepth, meanSGisDepth90))
 } else {
   message("GIS depth files not found - using recorded start depth only")
   dat <- dat %>% mutate(depth = startDepthft)
 }
 
+sum(is.na(dat$depth)) #no NAs
 
-ggplot(dat, aes(x = depth, y = cpue)) + geom_point()
+ggplot(dat, aes(x = depth, y = startDepthft)) + geom_point()
+
 
 #-----------------------------------------------------------                        -------------------
 #save the data or save it and just open the process_ccfrp R script
